@@ -1,0 +1,337 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN_SEKOLAH
+  GURU
+  ORANG_TUA
+  KEPALA_SEKOLAH
+}
+
+enum Semester {
+  GANJIL
+  GENAP
+}
+
+enum Gender {
+  L
+  P
+}
+
+enum InfoCategory {
+  PENGUMUMAN_SEKOLAH
+  KALENDER_AKADEMIK
+  AGENDA_KELAS
+}
+
+enum RuleLogic {
+  AND
+  OR
+}
+
+enum KkmTarget {
+  SEMUA
+  DI_BAWAH_KKM
+  DI_ATAS_KKM
+}
+
+enum RuleVerificationStatus {
+  MENUNGGU_VERIFIKASI
+  TERVERIFIKASI
+  PERLU_REVISI
+}
+
+enum AssessmentType {
+  TUGAS
+  ULANGAN_HARIAN
+  PTS
+  PAS
+  PRAKTIK
+}
+
+enum CompletionStatus {
+  SELESAI
+  PROGRES
+}
+
+enum ChildResponse {
+  SANGAT_ANTUSIAS
+  ANTUSIAS
+  CUKUP
+  PERLU_BIMBINGAN
+}
+
+enum JournalVerificationStatus {
+  MENUNGGU
+  TERVERIFIKASI
+  PERLU_CATATAN
+}
+
+model School {
+  id         Int      @id @default(autoincrement())
+  code       String   @unique @db.VarChar(50)
+  name       String   @db.VarChar(150)
+  npsn       String?  @db.VarChar(30)
+  address    String?  @db.Text
+  phone      String?  @db.VarChar(30)
+  email      String?  @db.VarChar(120)
+  defaultKkm Int      @default(75)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  users         User[]
+  academicYears AcademicYear[]
+  classrooms    Classroom[]
+  subjects      ClassroomSubject[]
+  students      Student[]
+  assessments   StudentAssessment[]
+  announcements Announcement[]
+  literacyRules LiteracyRule[]
+  journals      LiteracyJournal[]
+
+  @@map("schools")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  schoolId     Int
+  name         String    @db.VarChar(120)
+  email        String    @unique @db.VarChar(150)
+  passwordHash String    @db.VarChar(255)
+  role         Role
+  phone        String?   @db.VarChar(30)
+  nip          String?   @db.VarChar(40)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  school             School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  homeroomClasses    Classroom[]         @relation("HomeroomTeacher")
+  createdSubjects    ClassroomSubject[]  @relation("SubjectCreator")
+  children           Student[]           @relation("ParentStudents")
+  givenAssessments   StudentAssessment[] @relation("AssessmentTeacher")
+  announcements      Announcement[]      @relation("AnnouncementAuthor")
+  createdRules       LiteracyRule[]      @relation("RuleCreator")
+  verifiedRules      LiteracyRule[]      @relation("RuleVerifier")
+  parentJournals     LiteracyJournal[]   @relation("JournalParent")
+  verifiedJournals   LiteracyJournal[]   @relation("JournalVerifier")
+
+  @@index([schoolId, role])
+  @@map("users")
+}
+
+model AcademicYear {
+  id        Int      @id @default(autoincrement())
+  schoolId  Int
+  name      String   @db.VarChar(30)
+  semester  Semester @default(GANJIL)
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school     School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classrooms Classroom[]
+
+  @@unique([schoolId, name, semester])
+  @@map("academic_years")
+}
+
+model Classroom {
+  id                Int      @id @default(autoincrement())
+  schoolId          Int
+  academicYearId    Int
+  name              String   @db.VarChar(50)
+  gradeLevel        Int
+  kkmDefault        Int      @default(75)
+  homeroomTeacherId Int?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  school          School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  academicYear    AcademicYear        @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  homeroomTeacher User?               @relation("HomeroomTeacher", fields: [homeroomTeacherId], references: [id], onDelete: SetNull)
+  subjects        ClassroomSubject[]
+  students        Student[]
+  assessments     StudentAssessment[]
+  announcements   Announcement[]
+
+  @@index([schoolId, gradeLevel])
+  @@index([homeroomTeacherId])
+  @@map("classrooms")
+}
+
+model ClassroomSubject {
+  id          Int      @id @default(autoincrement())
+  schoolId    Int
+  classroomId Int
+  name        String   @db.VarChar(100)
+  kkm         Int      @default(75)
+  description String?  @db.Text
+  createdById Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  school      School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classroom   Classroom           @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  createdBy   User                @relation("SubjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  assessments StudentAssessment[]
+
+  @@unique([classroomId, name])
+  @@index([schoolId, classroomId])
+  @@map("classroom_subjects")
+}
+
+model Student {
+  id          Int      @id @default(autoincrement())
+  schoolId    Int
+  nisn        String   @unique @db.VarChar(30)
+  name        String   @db.VarChar(120)
+  birthDate   DateTime
+  gender      Gender
+  classroomId Int
+  parentId    Int
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  school      School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classroom   Classroom           @relation(fields: [classroomId], references: [id], onDelete: Restrict)
+  parent      User                @relation("ParentStudents", fields: [parentId], references: [id], onDelete: Restrict)
+  assessments StudentAssessment[]
+  journals    LiteracyJournal[]
+
+  @@index([schoolId, classroomId])
+  @@index([parentId])
+  @@map("students")
+}
+
+model StudentAssessment {
+  id             Int            @id @default(autoincrement())
+  schoolId       Int
+  studentId      Int
+  classroomId    Int
+  subjectId      Int
+  teacherId      Int
+  assessmentType AssessmentType @default(TUGAS)
+  title          String         @db.VarChar(180)
+  score          Int
+  kkm            Int
+  assessmentDate DateTime
+  teacherNote    String         @db.Text
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  school    School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student   Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classroom Classroom        @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  subject   ClassroomSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher   User             @relation("AssessmentTeacher", fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@index([schoolId, studentId, assessmentDate])
+  @@index([classroomId, subjectId])
+  @@map("student_assessments")
+}
+
+model Announcement {
+  id          Int          @id @default(autoincrement())
+  schoolId    Int
+  authorId    Int
+  classroomId Int?
+  category    InfoCategory
+  title       String       @db.VarChar(200)
+  content     String       @db.Text
+  eventDate   DateTime?
+  isPinned    Boolean      @default(false)
+  isPublished Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  school    School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  author    User       @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  classroom Classroom? @relation(fields: [classroomId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, category, isPublished])
+  @@index([classroomId])
+  @@map("announcements")
+}
+
+model LiteracyRule {
+  id                 Int                    @id @default(autoincrement())
+  schoolId           Int
+  code               String                 @db.VarChar(20)
+  title              String                 @db.VarChar(180)
+  description        String                 @db.Text
+  guidanceSteps      String                 @db.Text
+  literacyFocus      String                 @db.VarChar(100)
+  subjectTopic       String?                @db.VarChar(100)
+  sourceBookTitle    String?                @db.VarChar(200)
+  sourceBookAuthor   String?                @db.VarChar(150)
+  sourceBookUrl      String?                @db.VarChar(500)
+  sourceBookCover    String?                @db.VarChar(500)
+  durationMinutes    Int                    @default(20)
+  minAge             Int
+  maxAge             Int
+  minGrade           Int
+  maxGrade           Int
+  kkmTarget          KkmTarget              @default(SEMUA)
+  matchLogic         RuleLogic              @default(AND)
+  priority           Int                    @default(1)
+  verificationStatus RuleVerificationStatus @default(MENUNGGU_VERIFIKASI)
+  verifiedById       Int?
+  verifiedAt         DateTime?
+  verificationNote   String?                @db.Text
+  createdById        Int
+  isActive           Boolean                @default(true)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  school     School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  createdBy  User              @relation("RuleCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  verifiedBy User?             @relation("RuleVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  journals   LiteracyJournal[]
+
+  @@unique([schoolId, code])
+  @@index([schoolId, isActive, minGrade, maxGrade, kkmTarget])
+  @@map("literacy_rules")
+}
+
+model LiteracyJournal {
+  id                 Int                       @id @default(autoincrement())
+  schoolId           Int
+  studentId          Int
+  parentId           Int
+  ruleId             Int?
+  activityTitle      String                    @db.VarChar(180)
+  activityDate       DateTime
+  durationMinutes    Int                       @default(20)
+  completionStatus   CompletionStatus          @default(SELESAI)
+  parentNotes        String                    @db.Text
+  childResponse      ChildResponse             @default(ANTUSIAS)
+  verificationStatus JournalVerificationStatus @default(MENUNGGU)
+  verifiedById       Int?
+  verifiedAt         DateTime?
+  teacherFeedback    String?                   @db.Text
+  appreciationBadge  String?                   @db.VarChar(60)
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+
+  school     School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student    Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  parent     User          @relation("JournalParent", fields: [parentId], references: [id], onDelete: Restrict)
+  rule       LiteracyRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  verifiedBy User?         @relation("JournalVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, studentId, activityDate])
+  @@index([verificationStatus])
+  @@map("literacy_journals")
+}

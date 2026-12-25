@@ -1,0 +1,158 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: brand · redesign: full
+ * paper: oklch(95.8% 0.008 60) · accent: oklch(49.5% 0.195 27) · display: Bricolage Grotesque · body: Plus Jakarta Sans
+ * nav: docked espresso rail + top folio strip · signature: hairline editorial ledger and student mastery stream · states: loading, empty, error, full
+ * axes: light/grotesk-sans/chromatic-crimson · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: V, unified multi-page app screens share the docked espresso rail and warm ivory paper while varying each screen's primary ledger composition */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+/* Shared Hallmark App-Screen Controls & Surfaces */
+@layer components {
+  .sigap-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 40px;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-control);
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  }
+
+  .sigap-btn-primary:hover:not(:disabled) {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+
+  .sigap-btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .sigap-btn-primary:disabled,
+  .sigap-btn-primary[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .sigap-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 40px;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-control);
+    background-color: var(--color-paper-2);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  }
+
+  .sigap-btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-paper-3);
+    border-color: var(--color-ink-2);
+  }
+
+  .sigap-btn-secondary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .sigap-btn-secondary:disabled,
+  .sigap-btn-secondary[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .sigap-input {
+    width: 100%;
+    min-height: 40px;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-control);
+    background-color: var(--color-paper-2);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    outline: 2px solid transparent;
+    outline-offset: -3px;
+    transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  }
+
+  .sigap-input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .sigap-input:focus-visible {
+    outline-color: var(--color-focus);
+    border-color: var(--color-accent);
+    background-color: var(--color-paper-2);
+  }
+
+  .sigap-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .sigap-surface {
+    background-color: var(--color-paper-2);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+  }
+
+  .sigap-well {
+    background-color: var(--color-paper-3);
+    border-radius: var(--radius-card);
+  }
+}
+
+/* Touch-friendly 44px minimum hit target on coarse pointers (phones & tablets) */
+@media (pointer: coarse) {
+  .sigap-btn-primary,
+  .sigap-btn-secondary,
+  .sigap-input {
+    min-height: 44px;
+  }
+}
+
+/* Prevent iOS Safari auto-zoom on form controls */
+@media screen and (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-rule-2);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}

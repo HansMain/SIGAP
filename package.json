@@ -1,0 +1,16 @@
+{
+  "name": "sigap-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workspace SIGAP — Terpisah rapi menjadi BE - SIGAP (Backend REST API + MySQL) dan FE - SIGAP (Frontend Next.js + Tailwind)",
+  "scripts": {
+    "dev:be": "npm --prefix \"BE - SIGAP\" run dev",
+    "dev:fe": "npm --prefix \"FE - SIGAP\" run dev",
+    "build:be": "npm --prefix \"BE - SIGAP\" run build",
+    "build:fe": "npm --prefix \"FE - SIGAP\" run build",
+    "start:be": "npm --prefix \"BE - SIGAP\" run start",
+    "start:fe": "npm --prefix \"FE - SIGAP\" run start",
+    "db:push": "npm --prefix \"BE - SIGAP\" run db:push",
+    "db:seed": "npm --prefix \"BE - SIGAP\" run db:seed"
+  }
+}

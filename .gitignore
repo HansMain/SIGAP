@@ -1,0 +1,52 @@
+# =========================================================
+# SIGAP — Git Ignore Rules (Keamanan Secret & File Lokal)
+# =========================================================
+
+# 1. File Environment & Rahasia (WAJIB DIABAIKAN)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+*.sqlite
+*.db
+
+# 2. Dependencies & Build Artifacts (Root, BE - SIGAP, FE - SIGAP)
+node_modules/
+**/node_modules/
+.pnp
+.pnp.*
+.next/
+**/.next/
+out/
+**/out/
+dist/
+**/dist/
+build/
+**/build/
+*.tsbuildinfo
+next-env.d.ts
+
+# 3. Logs & OS Junk
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 4. IDE, AI Agent, & Local Tool Folders (Jangan ikut ter-upload)
+/.*/
+!.gitignore
+/data/
+/skills/
+/skills-lock.json
+.vscode/
+.idea/
